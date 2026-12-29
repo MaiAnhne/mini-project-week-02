@@ -1,5 +1,5 @@
-# Buổi 2: Multi-stage Dockerfile cho Backend Production (Gunicorn + UvicornWorker)
-# Stage 1: Builder - cài dependencies vào virtualenv tách biệt để tối ưu image (< 400MB)
+# Buổi 2 – Đóng gói máy chủ qua nhiều giai đoạn để triển khai
+# Giai đoạn 1 – Cài thư viện trong môi trường ảo riêng
 FROM python:3.12-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -14,7 +14,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
-# Stage 2: Runtime - image gọn nhẹ, chạy bằng non-root user
+# Giai đoạn 2 – Chuẩn bị môi trường chạy với quyền người dùng thông thường
 FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -23,14 +23,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Tạo user non-root để đảm bảo bảo mật production
+# Tạo tài khoản chạy ứng dụng không cần quyền root
 RUN groupadd --system appgroup \
     && useradd --system --gid appgroup --create-home appuser
 
-# Copy virtualenv đã build từ stage builder
+# Sao chép môi trường ảo từ giai đoạn cài đặt
 COPY --from=builder /opt/venv /opt/venv
 
-# Copy source code Backend & cấu hình Gunicorn
+# Sao chép mã nguồn máy chủ và cấu hình Gunicorn
 COPY main.py gunicorn.conf.py ./
 COPY models ./models
 COPY routers ./routers
