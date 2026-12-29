@@ -46,7 +46,7 @@ class User(Base):
     )
 
 
-class RevokedToken(Base): #Lưu lại token bị thu hồi
+class RevokedToken(Base):  # Lưu lại token bị thu hồi
     __tablename__ = "revoked_tokens"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)

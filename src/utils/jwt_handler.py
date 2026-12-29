@@ -29,7 +29,7 @@ REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def _create_token( #Tạo access token
+def _create_token(  # Tạo mã truy cập hoặc mã làm mới
     subject: str,
     token_type: str,
     expires_delta: timedelta,
@@ -77,7 +77,7 @@ def create_refresh_token(
         extra_claims={"username": username, "role": role},
     )
 
-#Giải mã, kiểm tra, hạn dùng, loại token
+# Giải mã và kiểm tra chữ ký, thời hạn, loại token
 def decode_token(token: str, expected_type: str | None = None) -> dict[str, Any]:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
@@ -111,10 +111,10 @@ def decode_token(token: str, expected_type: str | None = None) -> dict[str, Any]
     return payload
 
 
-def is_token_revoked(db: Session, jti: str) -> bool: #Kiểm tra token bị thu hồi chưa
+def is_token_revoked(db: Session, jti: str) -> bool:  # Kiểm tra token bị thu hồi chưa
     return db.query(RevokedToken).filter(RevokedToken.jti == jti).first() is not None
 
-#Dọn dẹp token hết hạn
+# Dọn dẹp token hết hạn
 def cleanup_expired_revoked_tokens(db: Session, *, commit: bool = True) -> int:
     now = datetime.now(timezone.utc)
     deleted = (
@@ -175,7 +175,7 @@ def get_current_token_payload(
     return payload
 
 
-def get_current_user( #Đọc HA trả về user
+def get_current_user(  # Tìm tài khoản theo mã truy cập đã xác thực
     payload: dict[str, Any] = Depends(get_current_token_payload),
     db: Session = Depends(get_db),
 ) -> User:

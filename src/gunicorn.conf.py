@@ -13,7 +13,7 @@ workers = int(os.getenv("GUNICORN_WORKERS", str(min(max(multiprocessing.cpu_coun
 timeout = int(os.getenv("GUNICORN_TIMEOUT", "60"))
 keepalive = int(os.getenv("GUNICORN_KEEPALIVE", "5"))
 
-# Xuất log ra cả stdout/stderr (cho `docker logs`) và file rotating trong logs/
+# Ghi nhật ký ra màn hình và luân phiên các tệp trong logs/
 accesslog = "-"
 errorlog = "-"
 loglevel = os.getenv("GUNICORN_LOG_LEVEL", "info")
